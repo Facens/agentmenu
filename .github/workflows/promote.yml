@@ -36,7 +36,7 @@ permissions: {}
 
 jobs:
   promote:
-    runs-on: macos-14
+    runs-on: macos-15
     # KTD18: the gate GitHub refuses to skip. A workflow_dispatch started by
     # mistake still stops here for an approval.
     environment: release-promotion

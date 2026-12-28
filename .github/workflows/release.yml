@@ -33,7 +33,7 @@ permissions: {}
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     permissions:
       contents: write   # to create the release and attach the archive
     # Notarization can stall for hours; a slow run is not a failed release.
