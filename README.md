@@ -53,7 +53,7 @@ Settings toggle will opt a copy into betas instead.
   window, and `$HOME` (which is there on first run, before you configure
   anything).
 - **A preset per entry:** agent, terminal, account profile, model, effort,
-  permission mode and advisor state. An entry overrides only the fields it
+  permission mode and, for an agent that has one, advisor state. An entry overrides only the fields it
   cares about; the rest inherit from the global default. One folder can have
   several entries — the same project on the work account and on the personal
   one, or on opus and on sonnet — and the duplicate button makes the second

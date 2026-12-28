@@ -254,9 +254,7 @@ func runTOMLTests(_ t: TestRunner) {
                 + " unambiguous (\"don't ask\") and nothing in --help or research-notes.md contradicts it;"
                 + " acceptEdits/auto/manual stay unmarked because their prompting behaviour was never established"
         )
-        let disableArgs = doc.root.value(at: ["advisor", "disable_args"])?.stringArrayValue
-        t.expectEqual(disableArgs?.count, 2, "manifest advisor.disable_args has two elements")
-        t.expectEqual(disableArgs?[1], #"{"advisorModel":""}"#, "manifest advisor.disable_args[1] is the empty-advisor-model settings blob")
+        t.expect(doc.root.value(at: ["advisor", "flag"]) == nil, "claude-code.toml declares no advisor")
 
         // The manifest is the actual production path (the app rewrites the
         // user's config), and it's the only fixture that exercises an empty

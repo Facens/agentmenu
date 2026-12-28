@@ -98,7 +98,9 @@ bypass_values = ["bypassPermissions"]  # optional. A target whose *effective* pe
                                        # Every declared value must also appear in
                                        # permission_mode.values — a manifest is rejected otherwise.
 
-[advisor]
+[advisor]                              # for an agent with a second, reviewing model. The bundled
+                                       # claude-code manifest no longer declares it: Claude Code
+                                       # retired its advisor.
 flag = "--advisor"                     # takes a model argument
 values = ["opus", "sonnet", "fable"]
 disable_args = ["--settings", "{\"advisorModel\":\"\"}"]  # optional. How to turn it off for one
@@ -115,10 +117,11 @@ rank_order = ["sonnet", "opus", "fable"]  # optional. The agent's models weakest
                                           # is accepted.
 ```
 
-**A value can be refused for the company it keeps.** Claude Code accepts `opus`
-as an advisor and `fable` as a model, and refuses the two together: `"opus"
+**A value can be refused for the company it keeps.** Claude Code, while it had
+an advisor, accepted `opus` as an advisor and `fable` as a model, and refused the
+two together: `"opus"
 cannot advise "claude-fable-5-1" (the advisor must be at least as capable as the
-main model)`, after which it runs with no advisor at all. `rank_order` is how a
+main model)`, after which it ran with no advisor at all. `rank_order` is how a
 manifest says so, and AgentMenu then **raises** the advisor to a model that
 reaches the main model's class rather than dropping the flag — dropping it would
 hand the decision back to `advisorModel` in the agent's own settings file, which

@@ -1180,19 +1180,12 @@ func runManifestRegistryTests(_ t: TestRunner) {
             try AgentManifest.parse(rankedTwice, origin: .bundled)
         }
 
-        // The shipped manifest carries the order read out of the binary's own
-        // model catalog, so the rule is live and not only fixture-deep.
+        // Claude Code retired its advisor, so the shipped manifest declares none.
+        // The advisor rules stay for manifests that users write.
         let claudeCodeURL = repositoryResourcesRoot.appendingPathComponent("agents/claude-code.toml")
         if let text = try? String(contentsOf: claudeCodeURL, encoding: .utf8),
-           let claudeCode = t.attempt("parse the real claude-code manifest for its rank order", { try AgentManifest.parse(text, origin: .bundled) }) {
-            t.expectEqual(
-                claudeCode.advisor?.raised("opus", toAtLeast: "fable"), "fable",
-                "opus cannot advise fable, so the shipped manifest raises the advisor to fable"
-            )
-            t.expectEqual(
-                claudeCode.advisor?.raised("opus", toAtLeast: "sonnet"), nil,
-                "opus outranks sonnet, so an opus advisor stands"
-            )
+           let claudeCode = t.attempt("parse the real claude-code manifest", { try AgentManifest.parse(text, origin: .bundled) }) {
+            t.expect(claudeCode.advisor == nil, "the shipped claude-code manifest declares no advisor")
         }
     }
 

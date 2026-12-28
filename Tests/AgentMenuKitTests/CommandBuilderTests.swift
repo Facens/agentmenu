@@ -227,7 +227,7 @@ func runCommandBuilderTests(_ t: TestRunner) {
         t.expectEqual(command.shellCommand, "cd '/Users/x/My Project'", "just a cd, no trailing &&")
     }
 
-    // MARK: 9. Advisor: enabled emits the flag; off emits the manifest's disable_args exactly as declared (scenario 9)
+    // MARK: 9. Advisor: off emits the manifest's disable_args; Claude Code takes no advisor (scenario 9)
 
     do {
         let dir = TempDir("advisor-dir")
@@ -237,30 +237,28 @@ func runCommandBuilderTests(_ t: TestRunner) {
             try FileManager.default.createDirectory(atPath: folderPath, withIntermediateDirectories: true)
         }
 
+        let disabledBuilt = t.attempt("build with advisor off") {
+            try CommandBuilder.build(
+                agent: shapeAgent(), resolved: resolved(Preset(advisor: .off)),
+                profile: Profile(id: "p", name: "P", configDirectory: "/Users/x/.shapecheck"),
+                directory: folderPath, binaryPath: "/usr/local/bin/shapecheck"
+            )
+        }
+        t.expect(disabledBuilt?.arguments.contains("--no-advisor") ?? false, "the declared disable_args are emitted")
+
+        // A config saved before Claude Code retired its advisor still launches,
+        // and sends nothing about it.
         if let claudeCode = claudeCodeManifest {
             let profile = Profile(id: "work", name: "Work", configDirectory: "/Users/x/.claude-work")
-
-            let enabledBuilt = t.attempt("build with advisor enabled") {
-                try CommandBuilder.build(
-                    agent: claudeCode, resolved: resolved(Preset(advisor: .model("opus"))), profile: profile,
-                    directory: folderPath, binaryPath: "/usr/local/bin/claude"
-                )
-            }
-            if let enabled = enabledBuilt {
-                t.expectEqual(enabled.arguments, ["--advisor", "opus"], "the advisor flag and model")
-            }
-
-            let disabledBuilt = t.attempt("build with advisor off") {
-                try CommandBuilder.build(
-                    agent: claudeCode, resolved: resolved(Preset(advisor: .off)), profile: profile,
-                    directory: folderPath, binaryPath: "/usr/local/bin/claude"
-                )
-            }
-            if let disabled = disabledBuilt {
-                t.expectEqual(
-                    disabled.arguments, ["--settings", "{\"advisorModel\":\"\"}"],
-                    "claude-code.toml's disable_args, emitted verbatim"
-                )
+            for saved in [AdvisorSetting.model("opus"), .model("fable"), .off] {
+                let resolution = PresetResolver.resolve(global: Preset(advisor: saved), folder: Preset(), oneShot: Preset(), agent: claudeCode)
+                let built = t.attempt("build with a saved advisor") {
+                    try CommandBuilder.build(
+                        agent: claudeCode, resolved: resolution, profile: profile,
+                        directory: folderPath, binaryPath: "/usr/local/bin/claude"
+                    )
+                }
+                t.expectEqual(built?.arguments, [], "a saved advisor (\(saved)) sends no argument to Claude Code")
             }
         }
     }
@@ -748,7 +746,6 @@ func runCommandBuilderTests(_ t: TestRunner) {
                         "--model", "opus",
                         "--effort", "high",
                         "--permission-mode", "plan",
-                        "--settings", "{\"advisorModel\":\"\"}",
                     ],
                     "the resume pair comes after the account and before the preset, and the whole preset is re-passed"
                 )
@@ -836,7 +833,6 @@ func runCommandBuilderTests(_ t: TestRunner) {
                         "--model", "opus",
                         "--effort", "high",
                         "--permission-mode", "plan",
-                        "--settings", "{\"advisorModel\":\"\"}",
                     ],
                     "the pin sits where --resume does: after the account, before the preset"
                 )
